@@ -13,7 +13,7 @@ from .capture import Capture
 from .faces import AttendanceDesk, FaceEngine
 from .rules import EVERY_PICTURE, NEEDS_SCENE_AI, Finding, Line, Scene, build, local_now
 from .scene_ai import Looker
-from .tracker import Tracker
+from .tracker import BAGS, Tracker
 from .vision import MotionGate, shrink
 
 log = logging.getLogger("pehrio.worker")
@@ -63,6 +63,10 @@ class CameraWorker:
         self.tracker, self.gate, self.desk = Tracker(), MotionGate(), AttendanceDesk()
         self.watched = threading.Event()
         self.boxes: list = []
+        self.busy = False
+        # The live view marks people and vehicles, and whatever else a rule asks for. Not every bowl on a shelf.
+        self.shown = {"person", "car", "truck", "bus", "motorcycle", "bicycle", "knife", "baseball bat"} | BAGS
+        self.shown |= {c for r in spec["rules"] for c in r["params"].get("classes", [])}
         self.tracks: list = []
         self.fps = 0.0
         self._detected = self._faced = -1e9
@@ -125,11 +129,12 @@ class CameraWorker:
         looked = False
         if self.need_objects:
             moved = self.gate.update(frame)
-            every = DETECT_EVERY if moved or self.boxes else IDLE_DETECT_EVERY
+            every = DETECT_EVERY if moved or self.busy else IDLE_DETECT_EVERY
             if now - self._detected >= every - 0.01:
                 self._detected, looked = now, True
                 self.tracks = self.tracker.update(self.detector(frame), now)
-                self.boxes = [t.box for t in self.tracks if now - t.seen < 1.0]
+                self.boxes = [t.box for t in self.tracks if now - t.seen < 1.0 and t.label in self.shown]
+                self.busy = bool(self.tracks)
         people = [t.box for t in self.tracks if t.label == "person"]
         if looked and self.need_ai:
             self.looker = self.looker or Looker(self.scene_ai())
