@@ -1,3 +1,4 @@
+# Builds an APK to try on any Android phone, and proves that it starts. For the Play Store use EAS, see docs/MOBILE.md.
 name: Android app
 on:
   workflow_dispatch:
@@ -6,17 +7,32 @@ permissions: { contents: read }
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
         working-directory: mobile
       - run: npx expo prebuild --platform android --no-install
         working-directory: mobile
-      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
         working-directory: mobile/android
       - uses: actions/upload-artifact@v4
         with: { name: pehrio-android, path: mobile/android/app/build/outputs/apk/release/*.apk }
+      - name: Allow the emulator to use the processor's virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start it on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: bash mobile/tools/smoke-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshot, path: screen.png, if-no-files-found: ignore }

@@ -1,0 +1,29 @@
+# Proves that the iPhone app compiles. The result runs only in Apple's simulator; a real iPhone needs EAS and an
+# Apple Developer account, see docs/MOBILE.md.
+name: iPhone app
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: mobile
+      - run: npx expo prebuild --platform ios --no-install
+        working-directory: mobile
+      - run: pod install
+        working-directory: mobile/ios
+      - name: Compile
+        working-directory: mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Pehrio.xcworkspace -scheme Pehrio -configuration Release -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO \
+            | tail -60
+          ls build/Build/Products/Release-iphonesimulator/Pehrio.app/main.jsbundle

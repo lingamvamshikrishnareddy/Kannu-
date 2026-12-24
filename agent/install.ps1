@@ -73,6 +73,6 @@ Register-ScheduledTask -TaskName $task -Action $action -Trigger $trigger -Settin
 if (-not $NoPair) { Start-ScheduledTask -TaskName $task }
 
 Write-Host ""
-Write-Host "Done. The connector is running and starts with this computer." -ForegroundColor Green
+if ($NoPair) { Write-Host "Installed, but not paired yet." } else { Write-Host "Done. The connector is running and starts with this computer." -ForegroundColor Green }
 Write-Host "Set the computer to never sleep: Settings > System > Power."
 Write-Host "Log: $data\connector.log"
