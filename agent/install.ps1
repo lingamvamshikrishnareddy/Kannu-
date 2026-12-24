@@ -13,11 +13,18 @@ function Run([string]$Exe, [string[]]$Arguments) {
     if ($LASTEXITCODE -ne 0) { throw "$Exe $($Arguments[0]) failed with code $LASTEXITCODE" }
 }
 
+# The AI runtime has no build for the very newest Python yet, so only versions known to work are taken.
+$check = "import sys; print(sys.executable if (3, 11) <= sys.version_info[:2] <= (3, 13) else '')"
+
 function Find-Python {
-    $places = @("py", "python", "$env:ProgramFiles\Python312\python.exe")
-    foreach ($exe in $places) {
-        if (-not (Get-Command $exe -ErrorAction SilentlyContinue)) { continue }
-        try { $path = & $exe -c "import sys; print(sys.executable if sys.version_info >= (3, 11) else '')" 2>$null } catch { $path = "" }
+    $tries = @(@("py", "-3.13"), @("py", "-3.12"), @("py", "-3.11"), @("python"), @("$env:ProgramFiles\Python312\python.exe"))
+    foreach ($try in $tries) {
+        if (-not (Get-Command $try[0] -ErrorAction SilentlyContinue)) { continue }
+        $options = @($try | Select-Object -Skip 1) + @("-c", $check)
+        # A version that is not installed writes to the error stream, which must not end the script.
+        $ErrorActionPreference = "SilentlyContinue"
+        $path = & $try[0] @options 2>$null
+        $ErrorActionPreference = "Stop"
         if ($path) { return "$path".Trim() }
     }
     return $null
