@@ -15,8 +15,8 @@ jobs:
         options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-retries 10
     defaults: { run: { working-directory: server } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.13", cache: pip, cache-dependency-path: server/pyproject.toml }
       - run: pip install -e ".[dev]"
       - run: ruff check . && ruff format --check .
@@ -30,8 +30,8 @@ jobs:
     defaults: { run: { working-directory: agent } }
     env: { PEHRIO_MODELS: "${{ github.workspace }}/models" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip, cache-dependency-path: agent/pyproject.toml }
       - uses: actions/cache@v4
         with: { path: models, key: "models-${{ hashFiles('agent/pehrio_agent/models.py') }}" }
@@ -50,8 +50,8 @@ jobs:
   apps:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm ci && npm run build
         working-directory: web
@@ -61,12 +61,12 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t pehrio .
       - name: Start it and ask how it is
         run: |
           KEY=$(docker run --rm -e PEHRIO_ENVIRONMENT=development pehrio python -m app.cli generate-key)
-          docker run -d --name p -p 8000:8000 -e PEHRIO_SECRET_KEY="$KEY" -e PEHRIO_PUBLIC_URL=http://localhost:8000 \
+          docker run -d --name pehrio -p 8000:8000 -e PEHRIO_SECRET_KEY="$KEY" -e PEHRIO_PUBLIC_URL=http://localhost:8000 \
             -e PEHRIO_DATABASE_URL=sqlite:////data/p.db pehrio
           for i in $(seq 30); do curl -fs localhost:8000/api/health && exit 0; sleep 2; done
-          docker logs p; exit 1
+          docker logs pehrio; exit 1
