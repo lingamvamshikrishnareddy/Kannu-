@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PEHRIO_DATABASE_URL: postgresql://pehrio:${POSTGRES_PASSWORD:?set it in .env}@db:5432/pehrio
+      PEHRIO_PUBLIC_URL: https://${DOMAIN:?set it in .env}
+      PEHRIO_TRUST_PROXY: "true"
+    volumes: ["media:/data"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pehrio
+      POSTGRES_DB: pehrio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pehrio"]
+      interval: 5s
+      retries: 10
+
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:8000
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+    depends_on: [app]
+
+volumes:
+  media:
+  db:
+  caddy:

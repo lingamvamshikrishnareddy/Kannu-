@@ -1,8 +1,8 @@
 """What the cameras can watch for. The web app builds its forms from this, the API checks against it,
 and the connector implements every kind listed here (agent/pehrio_agent/rules*.py).
 
-"trial" marks kinds whose false alarms were measured on real recordings but whose hit rate was not, because no
-suitable recordings were available. The web app says so. docs/ACCURACY.md has the numbers.
+"trial" marks kinds that were not proven on enough real recordings. The web app says so, and docs/ACCURACY.md has
+the numbers for all of them.
 """
 
 import re
@@ -153,17 +153,9 @@ KINDS = {
         "theft",
         "Item taken from its place",
         "Draw closely around fixed goods, packages, a till or equipment. Alerts when that spot changes and stays "
-        "changed after people move away.",
+        "changed after people move away, with a picture of who was there last.",
         severity="high",
         params=[num("seconds", "Changed for at least", 10, 3, 600, "seconds")],
-    ),
-    "concealment": kind(
-        "theft",
-        "Possible hiding of goods",
-        "Flags moments that look like someone putting goods into a pocket or bag, for staff to review. Never stop "
-        "or accuse anyone because of this alert alone.",
-        severity="low",
-        trial=True,
     ),
     # --- falls and health ---
     "fall": kind(
@@ -173,6 +165,7 @@ KINDS = {
         "patient monitor or call button.",
         severity="high",
         params=[num("seconds", "Down for at least", 4, 1, 120, "seconds")],
+        trial=True,
     ),
     "still": kind(
         "health",
@@ -387,6 +380,6 @@ def clean_zone(kind: str, zone: list) -> list:
             raise ValueError("Draw a line with two points" if shape == "line" else "Draw an arrow along the lane")
     elif zone and not 3 <= len(zone) <= 24:
         raise ValueError("Draw an area with 3 to 24 corners")
-    if kind in ("removed", "spaces", "parking", "concealment") and not zone:
+    if kind in ("removed", "spaces", "parking") and not zone:
         raise ValueError("Draw the area first")
     return zone

@@ -49,11 +49,6 @@ CHECKS = {  # name: (what we look for, what else it could be)
         ["a person smoking a cigarette"],
         ["a person", "a person using a phone", "a person drinking", "a person standing"],
     ),
-    "concealment": (
-        ["a shoplifter hiding an item under their jacket", "a person secretly putting goods into their bag"],
-        ["a person shopping", "a person looking at a shelf", "a person walking", "a person standing",
-         "a person holding a phone", "a person holding a product"],
-    ),
     "smoke": (
         ["thick smoke filling a room", "smoke rising from a fire", "a building with smoke coming out"],
         ["a clear photo of a room", "an empty parking lot", "people walking", "a warehouse", "a street", "a shop"],

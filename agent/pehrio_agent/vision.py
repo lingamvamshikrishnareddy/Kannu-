@@ -210,15 +210,16 @@ class ItemGuard:
         mask = zone_mask(self.local, a.shape) > 0
         return float((same[mask] < 0.45).mean()) if mask.any() else 0.0
 
+    def covered_by(self, b) -> bool:
+        # A little extra room: an arm reaches further than the body's box.
+        x1, y1, x2, y2 = self.box
+        px, py = (x2 - x1) * 0.15, (y2 - y1) * 0.15
+        return b[0] < x2 + px and b[2] > x1 - px and b[1] < y2 + py and b[3] > y1 - py
+
     def update(self, frame: np.ndarray, people: list, now: float) -> float:
         """Returns for how many seconds the spot has been changed."""
         self.now = now
-        # A little extra room: an arm reaches further than the body's box.
-        px, py = (self.box[2] - self.box[0]) * 0.15, (self.box[3] - self.box[1]) * 0.15
-        covered = any(
-            b[0] < self.box[2] + px and b[2] > self.box[0] - px and b[1] < self.box[3] + py and b[3] > self.box[1] - py
-            for b in people
-        )
+        covered = any(self.covered_by(b) for b in people)
         cur = self._crop(frame)
         moving = self.last is None or self.last.shape != cur.shape or self.share_changed(cur, self.last) > 0.04
         self.last = cur

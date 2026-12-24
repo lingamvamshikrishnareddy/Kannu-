@@ -81,7 +81,10 @@ class Still(Rule):
             part = np.s_[int(b[1] * 240) : int(b[3] * 240) + 1, int(b[0] * 320) : int(b[2] * 320) + 1]
             return bool((np.abs(grey[part].astype(int) - old[part]) > 16).mean() > 0.012)
 
-        here = [t.box for t in scene.now_seen({"person"}) if inside(self.zone, t.centre)]
+        # Tiny far-away boxes are too often posts and signs to raise an alarm about someone's health.
+        tall = 60 / scene.frame.shape[0]
+        people = [t for t in scene.now_seen({"person"}) if t.box[3] - t.box[1] >= tall]
+        here = [t.box for t in people if inside(self.zone, t.centre)]
         for p in self.posts.update(here, scene.now, stirred):
             if not p.told and scene.now - p.since >= self.seconds and self.may_speak(scene.now):
                 p.told = True

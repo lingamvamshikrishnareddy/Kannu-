@@ -14,7 +14,7 @@ from .tracker import BAGS, Track
 from .vision import FireSpotter, ItemGuard, TamperSpotter
 
 EVERY_PICTURE = {"fire", "tamper"}  # the rest runs only on pictures the detector looked at
-NEEDS_SCENE_AI = {"weapon", "fight", "fall", "ppe", "smoke", "smoking", "concealment"}
+NEEDS_SCENE_AI = {"weapon", "fight", "fall", "ppe", "smoke", "smoking"}
 
 
 @dataclass
@@ -38,6 +38,7 @@ class Finding:
     title: str
     detail: str = ""
     boxes: list = field(default_factory=list)  # drawn on the picture that goes with the alert
+    frame: object = None  # another picture than the newest one, when that shows more
 
 
 def inside(zone, point) -> bool:
@@ -293,15 +294,25 @@ class Removed(Rule):
     def __init__(self, spec):
         super().__init__(spec)
         self.guard = ItemGuard(self.zone)
+        self.visit = None  # (time, picture, boxes) of the last person at the spot
 
     def reset(self):
         self.guard.accept()
+        self.visit = None
 
     def check(self, scene):
+        here = [t.box for t in scene.now_seen({"person"}) if self.guard.covered_by(t.box)]
+        if here and self.guard.changed_since is None:
+            # Once the spot has changed, later passers-by must not replace the person who was there.
+            self.visit = (scene.now, scene.frame, here)
         gone = self.guard.update(scene.frame, [t.box for t in scene.people()], scene.now)
         if gone < self.seconds:
             return None
         self.guard.accept()
+        visit, self.visit = self.visit, None
+        if visit and scene.now - visit[0] < self.seconds + 60:
+            detail = f"The picture shows who was at the spot last, which is not proof. Rule: {self.name}"
+            return Finding("Item taken from its place", detail, [self.guard.box, *visit[2]], visit[1])
         return Finding(
             "Item taken from its place", f"The marked spot looks different. Rule: {self.name}", [self.guard.box]
         )

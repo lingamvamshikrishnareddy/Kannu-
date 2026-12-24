@@ -80,11 +80,6 @@ class Smoking(PersonCheck):
     TITLE = "Person may be smoking"
 
 
-class Concealment(PersonCheck):
-    CHECK, SURE, LOOKS, WITHIN, LEAST_PIXELS = "concealment", 0.85, 3, 5.0, 120
-    TITLE = "Possible hiding of goods"
-
-
 class Gun(PersonCheck):
     CHECK, TITLE = "gun", "Possible gun"
 
@@ -232,6 +227,9 @@ class Fight(Rule):
         self.seen.append((v, *motion_share(before, self.greys[-1][1], self.pair), float(pair is not None)))
         if len(self.seen) < self.WINDOW:
             return None
+        if np.mean([s[3] for s in self.seen]) < 0.5:  # two people have to be there for at least half of it
+            self.since = None
+            return None
         m = np.array([s[1:3] for s in self.seen])
         motion = np.r_[m.mean(0), m[:, 0].max(), np.mean([s[3] for s in self.seen])]
         if scene.looker.ai.struggle(np.mean([s[0] for s in self.seen], 0), motion) < self.limit:
@@ -293,4 +291,4 @@ class Custom(Rule):
 
 
 KINDS = {"weapon": Weapon, "fight": Fight, "fall": Fall, "ppe": SafetyGear, "smoke": Smoke, "smoking": Smoking,
-         "concealment": Concealment, "custom": Custom}  # fmt: skip
+         "custom": Custom}  # fmt: skip

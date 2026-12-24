@@ -152,7 +152,7 @@ class CameraWorker:
                 self.problem = f"Rule {rule.name} can't run: {e}"
                 continue
             if found:
-                self._alert(rule.id, rule.kind, found, frame)
+                self._alert(rule.id, rule.kind, found, frame if found.frame is None else found.frame)
         if self.spec["attendance"] != "off" and self.faces and now - self._faced >= FACE_EVERY:
             self._faced = now
             self._look_for_faces(frame, now)

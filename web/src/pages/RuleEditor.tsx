@@ -174,8 +174,8 @@ export function RuleEditor({ camera, catalog, rule, onClose }: {
           onClose(true);
         }}>
         <p className="soft">{kind.help}</p>
-        {kind.trial && <p className="note">On trial: false alarms were tested on real recordings, but how often it
-          catches the real thing was not. Check it on your own cameras before you rely on it.</p>}
+        {kind.trial && <p className="note">On trial: it has not been proven on enough real recordings. Test it on your
+          own cameras, for example by acting it out, before you rely on it.</p>}
         {kind.shape !== "none" && <Draw camera={camera} shape={kind.shape} zone={r.zone} onChange={(zone) => set({ zone })} />}
         <div className="cols">
           <Field label="Name"><input required maxLength={120} value={r.name} onChange={(e) => set({ name: e.target.value })} /></Field>
