@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Pehrio",
+    "slug": "pehrio",
+    "scheme": "pehrio",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "app.pehrio.mobile" },
+    "android": {
+      "package": "app.pehrio.mobile",
+      "adaptiveIcon": { "backgroundColor": "#0f3a30", "foregroundImage": "./assets/icon-foreground.png" },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/icon-foreground.png", "backgroundColor": "#0f3a30", "imageWidth": 200 }],
+      ["expo-notifications", { "color": "#f2a900" }],
+      ["expo-image-picker", { "cameraPermission": "Used to photograph an item found at an entry check.", "photosPermission": false, "microphonePermission": false }]
+    ]
+  }
+}
