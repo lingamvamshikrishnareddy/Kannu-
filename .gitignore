@@ -10,6 +10,7 @@ build/
 server/data/
 .env
 *.onnx
+!agent/pehrio_agent/assets/scene.onnx
 *.db
 *.log
 .expo/

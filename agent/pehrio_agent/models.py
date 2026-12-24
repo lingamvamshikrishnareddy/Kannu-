@@ -14,15 +14,10 @@ log = logging.getLogger("pehrio.models")
 
 ZOO = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models"
 YOLOX = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0"
-OWN = os.environ.get(
-    "PEHRIO_MODEL_URL", "https://github.com/lingamvamshikrishnareddy/Kannu-/releases/download/models-v1"
-)
 MODELS = {
     # Object detection. YOLOX, Apache-2.0.
     "yolox_tiny": (f"{YOLOX}/yolox_tiny.onnx", "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7"),
     "yolox_s": (f"{YOLOX}/yolox_s.onnx", "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"),
-    # Understanding what a cut-out shows. OpenCLIP ViT-B/32 LAION-2B, MIT, compacted by tools/build_models.py.
-    "scene": (f"{OWN}/scene.onnx", "1e35ab638c947561ffe7079474974bc58d2d23a52716574e2624bf6a6d11c5c0"),
     # Face detection. YuNet, MIT.
     "yunet": (
         f"{ZOO}/face_detection_yunet/face_detection_yunet_2023mar.onnx",
@@ -46,6 +41,8 @@ def _sha256(path: Path) -> str:
 
 def model_path(name: str) -> str:
     """Returns the local file, downloading it the first time."""
+    if name == "scene":  # comes with the connector: OpenCLIP ViT-B/32 LAION-2B, MIT, see tools/build_models.py
+        return str(Path(__file__).parent / "assets" / "scene.onnx")
     url, digest = MODELS[name]
     folder = Path(os.environ.get("PEHRIO_MODELS") or state_dir() / "models")
     folder.mkdir(parents=True, exist_ok=True)

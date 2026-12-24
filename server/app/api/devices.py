@@ -131,7 +131,8 @@ def agent_package(user: Admin):
                 in ("pehrio_agent", "pyproject.toml", "README.md", "install.ps1", "install.cmd", "install.sh")
                 and p.suffix != ".pyc"
             ):
-                z.write(p, Path("pehrio-connector") / rel)
+                packed = zipfile.ZIP_STORED if p.suffix == ".onnx" else zipfile.ZIP_DEFLATED
+                z.write(p, Path("pehrio-connector") / rel, packed)
     return Response(
         buf.getvalue(),
         media_type="application/zip",
