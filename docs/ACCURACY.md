@@ -11,15 +11,15 @@ About 9 minutes of ordinary footage (street, shop, corridor, workshop, car park)
 | Rule | Finds it | False alarms on ordinary footage |
 | --- | --- | --- |
 | People, vehicles, tracking | Works on all clips; about 35 to 45 ms per picture | |
-| Hard hat and vest | 17 different alerts for people without gear, all correct | None in 76 s with workers wearing both |
+| Hard hat and vest | 15 alerts in clips where nobody wore any | None in 76 s with workers wearing both |
 | Gun | One close-up clip: found after 1.7 s | None. Not tested on small or distant guns |
-| Fight | On 300 surveillance clips, by clips it had not seen: low about 25%, normal 48%, high 71% | On the same set's non-fights: about 5%, 9%, 27%. On ordinary footage: one, at a doorway |
+| Fight | On 300 surveillance clips, by clips it had not seen: normal 48%, high 71%; low finds fewer, between 13% and 37% | On the same set's non-fights: normal 9%, high 27%, low 3% to 7%. On ordinary footage: one, at a doorway |
 | Flames | Drawn flames only, in four sizes | None at normal sensitivity after tuning on these clips |
-| Smoke | Drawn smoke only, about half | None |
+| Smoke | Drawn smoke only: thick smoke sometimes, thin plumes mostly missed | None |
 | Person down | Real people with the picture turned sideways: found in 1 of 3 clips | None |
 | Smoking | Not tested on real smokers | None |
 | Running | Drawn movement only | None |
-| Face attendance | One public-domain portrait streamed as a camera: marked within seconds. Not tested on a group | Strangers were not matched in a small test |
+| Face attendance | One public-domain portrait streamed as a camera: marked within seconds | Not tested on real groups or strangers |
 
 ## Tested with drawn scenes only
 
